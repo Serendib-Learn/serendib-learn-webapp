@@ -4,8 +4,10 @@ Live Sinhala and Tamil tutoring, taught by Sri Lankans, for people with a reason
 family, a move, a place they want to belong to. This repository holds the whole product: the
 public marketing pages and a free alphabet sheet, and a member portal covering sign-up for
 students and tutors (with tutor approval), booking with Google Meet links, card payment through
-Payments.lk, materials organised by chapter, homework, a feedback loop after every lesson, and a
-vetted community with practice partners.
+Payments.lk, free lessons and prepaid lessons (paid outside the site, refunded by bank
+transfer), materials organised by chapter, homework, a feedback loop after every lesson, and a
+vetted community with practice partners. It is live at **www.serendiblearn.com**, with the API
+at **api.serendiblearn.com**.
 
 The course content — the eight Survival Sri Lanka chapters — comes from the source documents in
 `docs/`; the original site this replaces (a Lovable prototype) set the learning-hub stages, the
@@ -95,9 +97,15 @@ all with the password `serendib` — the seeded tutors are placeholders, not rea
 | `dilani@serendiblearn.com` | Tutor, both languages |
 | `admin@serendiblearn.com` | Super admin |
 
-Because there is no mail provider, a **Demo Inbox** sits in the bottom right corner of every page.
-Verification codes, password reset links and receipts land there, and the same panel resets the
-data to its seeded state.
+Locally there is no mail provider, so a **Demo Inbox** sits in the bottom right corner of every
+page. Verification codes, password reset links and receipts land there, and the same panel resets
+the data to its seeded state. In production the inbox is switched off (`DEMO_MODE=false`) and
+email goes out for real through the Serendib Gmail account, connected under Administration →
+Google.
+
+**If `server/.env` holds the production values, `npm run dev` in `server/` uses the live
+database.** For local testing, start the API with `MONGODB_URI=` and `DEMO_MODE=true` (and the
+Google and Payments.lk keys blank) so it runs on a local JSON file with demo data.
 
 ## Layout
 
@@ -143,10 +151,12 @@ demo-inbox-only.
 ## Payments
 
 Bookings are paid on [Payments.lk](https://payments.lk/developers)' hosted
-checkout (card details never touch this app). Set `PAYMENTS_LK_SECRET_KEY`
-(an `sk_test_` key from the sandbox profile) and `PAYMENTS_LK_WEBHOOK_SECRET`
-on the API and it is live; without them the demo checkout confirms bookings
+checkout (card details never touch this app). Production has taken real payments since
+2 November 2026, with a live `sk_live_…` key and webhook secret. Locally, set
+`PAYMENTS_LK_SECRET_KEY` to an `sk_test_` key from the sandbox profile (and
+`PAYMENTS_LK_WEBHOOK_SECRET`) to try it; without them the demo checkout confirms bookings
 without charging. Every lesson costs `LESSON_PRICE_LKR` (LKR 5,000 an hour), whoever the tutor.
+Lessons paid for outside the site are added as prepaid lessons under Administration → People.
 Details in `server/README.md` → "Payments", setup in `DEPLOYMENT.md`.
 
 ## Docker and deployment
@@ -163,10 +173,11 @@ needs to do it automatically, see **`DEPLOYMENT.md`**.
 Rate limiting, security headers, input validation, an optional CAPTCHA, and
 an admin audit log are all in place — see server/README.md's "Security"
 section for what's covered and how each is configured. Automated tests
-(`npm test` in `server/`) cover auth, tutor approval and the super admin,
-bookings, payments (against a local stand-in for the Payments.lk API),
-feedback and voice notes, chapters, and the community's friend requests; see
-server/README.md's "Tests" section for what's not covered yet.
+(`npm test` in `server/`, 113 tests) cover auth, tutor approval and the super admin,
+bookings, payments (against a local stand-in for the Payments.lk API), free and prepaid
+lessons and refunds, Google connections and disconnecting, feedback and voice notes,
+chapters, and the community's friend requests; see server/README.md's "Tests" section for
+what's not covered yet.
 
 ## Still demo-shaped
 

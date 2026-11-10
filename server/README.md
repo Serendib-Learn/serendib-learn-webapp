@@ -511,11 +511,16 @@ npm test              # everything: unit + integration
   and the Mongo store's handling of `undefined` updates; who can do what as
   a student or tutor (`access.test.ts`), free rescheduling, free-session and
   missed-lesson requests and the free lessons they grant
-  (`lesson-help.test.ts`), and role-specific session and material feedback
-  (`role-feedback.test.ts`).
-- Not covered yet: posts, the Google
-  integrations (would need mocking `googleapis`), and anything on the
-  frontend (checked by hand in a browser for every change so far).
+  (`lesson-help.test.ts`), prepaid lessons, their refund requests and how
+  bookings, emails and Tutor hours treat them (`prepaid.test.ts`),
+  role-specific session and material feedback (`role-feedback.test.ts`),
+  and the Google connections' consent URLs and scopes, disconnecting and
+  revoking, and deleting an account's token (`integrations.test.ts`, which
+  intercepts Google's revoke endpoint with a `fetch` stub).
+- Not covered yet: posts, calls to Google's own APIs (creating Calendar
+  events, sending Gmail; they would need mocking `googleapis`), and
+  anything on the frontend (checked by hand in a browser for every change
+  so far).
 
 If a test hangs instead of failing, it's almost always an unclosed resource
 keeping Node's event loop alive rather than a broken test — `close()` in the

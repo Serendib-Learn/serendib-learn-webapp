@@ -20,18 +20,21 @@ reason to skip it.
 | --- | --- |
 | The whole product in one place — design, architecture, data model, every feature, infra, runbook | `HANDBOOK.md` |
 | What the owners still have to do before launch (Google, domain, payments, tutors…) | `HANDBOOK.md` → section 15 (the owners also keep a local, untracked `OWNER-CHECKLIST.md`) |
+| Known bugs and gaps not fixed yet | `HANDBOOK.md` → section 15, "Known issues" |
 | Running the app locally, seeded demo accounts, overall layout | `README.md` |
 | Running tests locally, what's covered / not covered | `server/README.md` → "Tests", or `DEPLOYMENT.md` → "Local testing" |
 | Deploying to production (Vercel / Cloud Run / MongoDB Atlas), CI/CD, GitHub secrets | `DEPLOYMENT.md` |
 | Security measures already in place (rate limiting, headers, validation, CAPTCHA, audit log) | `server/README.md` → "Security" |
 | Google sign-in, Calendar/Meet, or Gmail sending — setup or how it works | `server/README.md` → "Google: sign-in, Calendar, Meet and Gmail" |
+| Google's OAuth verification (status, scopes, demo video) | `HANDBOOK.md` → section 15, item 2 (the owners keep step-by-step notes in a local, untracked `GOOGLE-VERIFICATION.md`) |
 | The API's storage layer, the JSON-file vs. MongoDB store | `server/README.md` → "The MongoDB store" |
 | Adding a new page, API route, or portal feature — conventions to follow | `.claude/skills/serendib-dev/SKILL.md` (or just run the `serendib-dev` skill) |
 | Docker images, `docker-compose.yml` | Top comment in `docker-compose.yml`, `DEPLOYMENT.md` → "Local Docker Compose" |
 | Brand colors, logo, fonts, voice/tone | `branding/brand-tokens.txt` |
-| What's intentionally fake/demo-only right now (payments, etc.) | `README.md` → "Still demo-shaped" |
+| What is still demo-only or placeholder (demo inbox, seeded tutors, AI-drafted content) | `README.md` → "Still demo-shaped" |
 | Student/tutor sign-up, tutor approval, the super admin, invites | `server/README.md` → "Accounts: students, tutors and the super admin" |
-| Payments (Payments.lk checkout, webhook, sandbox keys) | `server/README.md` → "Payments", `DEPLOYMENT.md` → "7. Payments.lk" |
+| Payments (Payments.lk checkout and webhook; live since 2 Nov 2026) | `server/README.md` → "Payments", `DEPLOYMENT.md` → "7. Payments.lk" |
+| Free lessons, prepaid lessons (paid outside the site) and refunds | `server/README.md` → "Rescheduling, free lessons and help requests", `HANDBOOK.md` → §8.2a |
 | Lesson feedback, voice notes, reminders, the cron job, material feedback | `server/README.md` → "Lesson feedback, voice notes and reminders" |
 | What a student vs a tutor vs an admin may do | `server/README.md` → "Who can do what" |
 | Rescheduling, free lessons, free-session and missed-lesson requests | `server/README.md` → "Rescheduling, free lessons and help requests" |

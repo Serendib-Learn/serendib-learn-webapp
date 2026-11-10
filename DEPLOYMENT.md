@@ -295,6 +295,15 @@ is clicking a couple of buttons, not running commands.*
    real secret ever got committed — check with
    `git log --all -p -- '*.env*'`, `server/.env` itself should never show
    up since it's git-ignored) or upgrade to Pro.
+   *Checked November 2026:* the repo is public, owned by the personal
+   GitHub account `Serendib-Learn` (not an organisation). Vercel's docs now
+   say the commit-author rule applies only to repos in GitHub
+   *organisations*, so a private personal-account repo may deploy fine, but
+   it was blocked here before. Making it private also breaks CI as it
+   stands: the Trivy steps upload SARIF to GitHub code scanning, which needs
+   a paid GitHub Code Security licence on private repos, so CI would fail
+   and the API deploy (which waits for CI) would stop. Make those uploads
+   conditional on a public repo first.
 2. **Settings → Environment Variables**, add for Production (and Preview, if
    you want previews to work against the real API):
    - `NEXT_PUBLIC_API_URL` = your Cloud Run URL or custom API domain
@@ -505,18 +514,18 @@ The site is installable like the prototype was ("Add to Home Screen" /
 
 ## Go-live checklist
 
-- [ ] Atlas cluster created, network access allows Cloud Run, connection string saved
-- [ ] Artifact Registry repo + Cloud Run service created
-- [ ] Workload Identity Federation set up, GitHub can auth without a stored key
-- [ ] `MONGODB_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` in Secret Manager, **both** the deployer service account and the default Compute (runtime) service account can read them — granting only one causes a "Permission denied on secret" deploy failure
-- [ ] Cloud Run service allows unauthenticated invocations (`deploy-backend.yml` sets `--allow-unauthenticated` on every deploy) — otherwise every real request 403s
-- [ ] `APP_URL`/`API_URL` GitHub variables have **no trailing slash** — a trailing slash silently breaks CORS for the real frontend
+- [x] Atlas cluster created, network access allows Cloud Run, connection string saved
+- [x] Artifact Registry repo + Cloud Run service created
+- [x] Workload Identity Federation set up, GitHub can auth without a stored key
+- [x] `MONGODB_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` in Secret Manager, **both** the deployer service account and the default Compute (runtime) service account can read them — granting only one causes a "Permission denied on secret" deploy failure
+- [x] Cloud Run service allows unauthenticated invocations (`deploy-backend.yml` sets `--allow-unauthenticated` on every deploy) — otherwise every real request 403s
+- [x] `APP_URL`/`API_URL` GitHub variables have **no trailing slash** — a trailing slash silently breaks CORS for the real frontend
 - [x] Cloud Run has a stable URL: `https://api.serendiblearn.com` (domain mapping, 3 Nov 2026)
-- [ ] Google Cloud project: Calendar API + Gmail API enabled, OAuth consent screen configured, redirect URI set to the Cloud Run URL
-- [ ] GitHub secrets/variables from the table above are set
-- [ ] GitHub environment `production` exists
+- [x] Google Cloud project: Calendar API + Gmail API enabled, OAuth consent screen configured, redirect URI set to the Cloud Run URL
+- [x] GitHub secrets/variables from the table above are set
+- [x] GitHub environment `production` exists
 - [x] Vercel project created, env vars set, custom domain attached (`www.serendiblearn.com`, 3 Nov 2026)
-- [ ] `DEMO_MODE=false` in the API's deployed env (already set in `deploy-backend.yml`)
+- [x] `DEMO_MODE=false` in the API's deployed env (already set in `deploy-backend.yml`)
 - [x] `COOKIE_SAMESITE=none` + `COOKIE_SECURE=true` in the API's deployed env (already set). Needed while the site and API were on different domains (vercel.app and run.app); since serendiblearn.com they are the same site, and `none` still works
 - [ ] (optional) Cloudflare Turnstile site created at [dash.cloudflare.com](https://dash.cloudflare.com/?to=/:account/turnstile) if you want CAPTCHA on signup/waitlist — `TURNSTILE_SECRET_KEY` as a Cloud Run secret, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` as a Vercel env var. Skipping this just means no CAPTCHA, same as local dev today.
 - [ ] Owners' super admin created (`SUPER_ADMIN_EMAIL` or `create-admin`), and any demo accounts left over from a demo-mode start deleted (step 9)
@@ -524,8 +533,8 @@ The site is installable like the prototype was ("Add to Home Screen" /
 - [x] Serendib Google account connected under Administration → Google, so every booking gets a Meet link — done 28 Oct 2026
 - [x] `CRON_SECRET` + the Cloud Scheduler job for lesson and feedback reminders (step 8) — set up
 - [x] Gmail sender connected under Administration → Google and its test button pressed — done 28 Oct 2026 (serendib.learn@gmail.com)
-- [ ] Google OAuth consent screen **published** and submitted for verification (sensitive scopes: `calendar.events.owned`, `gmail.send`)
+- [x] Google OAuth consent screen **published** and submitted for verification (sensitive scopes: `calendar.events.owned`, `gmail.send`); Google's approval still pending (HANDBOOK §15)
 - [x] Terms (`/terms`) and Cancellation and Refund Policy (`/refunds`) live and linked, 2 Nov 2026
 - [ ] Real tutors invited or approved, with their profiles, timezone and weekly hours filled in
 - [ ] Alphabet sheets checked by tutors (Portal → Content) and next year's holidays added before January
-- [ ] Push to `main` → CI runs → deploy workflow runs → visit your domain
+- [x] Push to `main` → CI runs → deploy workflow runs → visit your domain

@@ -1320,12 +1320,15 @@ in at build time):
   signatures, wrong amounts, expiry.
 - Feedback and reminders, and voice-note privacy.
 - Chapters, connections and messaging, alphabet audio.
+- Free lessons, prepaid lessons and their refund requests.
+- Google connections: consent scopes, disconnecting and revoking, and
+  deleting an account's token.
 - Rate limits, and the Mongo store's handling of `undefined` updates.
 
 **Not covered yet.**
 
 - Materials beyond chapters, homework and posts.
-- The Google integrations.
+- Calls to Google's own APIs (creating Calendar events, sending Gmail).
 - All frontend behaviour, which is checked by hand in a browser.
 
 Before pushing, run the four commands in `DEPLOYMENT.md` → "Local testing".
@@ -1400,11 +1403,13 @@ signing up, paying or getting lesson links.
    The test button appears once a connection exists.
 2. **Google consent screen.** Published 29 Oct 2026. **Branding verified
    and published, and the sensitive scopes submitted for verification on
-   3 Nov 2026.** On 5 Nov Google sent its audit checklist and is waiting for
-   a reply: the app moved from `calendar.events` to the narrower
-   `calendar.events.owned` and the privacy policy was expanded, so the
-   Console scopes, the demo video and the reply still have to follow (steps
-   in the owners' `GOOGLE-VERIFICATION.md`). Until Google approves, connecting Calendar or Gmail shows the
+   3 Nov 2026.** Google's audit (5 Nov) and request for a new demo video
+   (6 Nov) were answered: the app moved from `calendar.events` to the
+   narrower `calendar.events.owned` (Console updated, working in production
+   since 5 Nov), the privacy policy was expanded, and a new demo video
+   (Unlisted on YouTube, all four consent flows) and a reviewer login were
+   prepared on 7 Nov. Waiting on Google; the owners' local
+   `GOOGLE-VERIFICATION.md` has the details. Until Google approves, connecting Calendar or Gmail shows the
    "unverified app" screen (Advanced → Go to Serendib Learn); sign-in with
    Google is unaffected. Forward Google's emails to the developer.
 3. ~~**Meet links.**~~ **Done 28 Oct 2026:** the shared Serendib calendar
@@ -1461,6 +1466,22 @@ signing up, paying or getting lesson links.
     - Optionally switch on Turnstile CAPTCHA for sign-ups.
 
 Later: frontend tests, a strict CSP and request logging.
+
+**Known issues (found November 2026, not fixed yet).**
+
+- **Events left behind after a tutor disconnects.** Disconnecting deletes
+  the tutor's token, so a lesson already on their calendar can no longer be
+  moved or cancelled there: cancelling leaves the event and its Meet link,
+  and moving leaves it at the old time while the emails give the new one.
+  The disconnect dialog doesn't warn about it, and the privacy policy's
+  "events stay until the lesson is cancelled" is not true in that case.
+  Matters once tutors connect their own calendars.
+- **A rare duplicate on card payments.** `confirmBooking`
+  (`lib/booking-confirmation.ts`) checks the status and then writes, so the
+  Payments.lk webhook and the browser's status check arriving at the same
+  moment could both confirm a booking: two Calendar events and two
+  receipts. Found by reading the code; never seen.
+- **Overseas phone numbers** at the Payments.lk checkout (item 4 above).
 
 ---
 

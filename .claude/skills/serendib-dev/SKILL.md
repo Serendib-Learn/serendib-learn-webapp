@@ -5,9 +5,12 @@ description: Use when adding or changing features in the Serendib Learn app — 
 
 # Developing Serendib Learn
 
-Serendib Learn is a live Sinhala/Tamil tutoring product: a public marketing
-site + two free games, and a member portal (booking, materials, homework,
-community, messaging), backed by a separate Express API.
+Serendib Learn is a live Sinhala/Tamil tutoring product at
+www.serendiblearn.com: a public marketing site and a member portal (booking
+with Google Meet links, Payments.lk card checkout, free and prepaid lessons,
+materials, homework, community), backed by a separate Express API at
+api.serendiblearn.com. Two learning games and direct messages are parked
+behind `src/lib/features.ts`, not deleted.
 
 **Before writing any frontend code**, read `AGENTS.md` at the repo root and
 the relevant guide under `node_modules/next/dist/docs/` — this repo pins a
@@ -18,7 +21,7 @@ assume App Router conventions you already know still apply; check the docs.
 
 | Path | What it is | Port |
 | --- | --- | --- |
-| `/` (root) | Next.js app: pages, games, portal UI | 3000 |
+| `/` (root) | Next.js app: public pages, portal UI (games parked) | 3000 |
 | `/server` | Express API: accounts, bookings, everything persisted | 4000 |
 | `/shared` | Domain types + seed data imported by both sides | — |
 
@@ -33,6 +36,12 @@ Two terminals, API first:
 cd server && npm install && npm run dev   # http://localhost:4000
 npm install && npm run dev                # http://localhost:3000 (repo root)
 ```
+
+**Careful with `server/.env`.** If it holds the production values,
+`npm run dev` there talks to the live database (and the live Payments.lk and
+Google keys). For manual testing, start the API with those blanked, e.g.
+`MONGODB_URI= DEMO_MODE=true GOOGLE_CLIENT_SECRET= PAYMENTS_LK_SECRET_KEY= node src/index.ts`
+(no `--env-file`), so it uses the local JSON store and demo data.
 
 Useful checks before calling something done:
 
@@ -107,15 +116,25 @@ Three independent OAuth flows, one shared client — see `server/README.md`'s
 - **Sign-in**: `lib/google.ts`'s `verifyGoogleCredential`, an ID-token check
   only. Needs `GOOGLE_CLIENT_ID`.
 - **Calendar + Meet**: `routes/integrations.ts`'s `/google/*` +
-  `lib/google.ts`. A tutor connects once (portal → Calendar → My hours),
-  storing a refresh token in `googleAccounts` (one row per tutor);
-  `POST /bookings/:id/pay` then creates a real Calendar event with Meet
-  conferencing instead of the placeholder link.
+  `lib/google.ts`, scope `calendar.events.owned` (keep it matching the
+  scopes in Cloud Console, which Google verified against). A tutor connects
+  their own calendar (portal → Calendar → My hours) and an admin connects the
+  shared Serendib calendar (Administration → Google); both store a refresh
+  token in `googleAccounts`. When a booking is confirmed
+  (`lib/booking-confirmation.ts`'s `confirmBooking`: card payment, webhook,
+  or a free or prepaid lesson) it creates the Calendar event with Meet on
+  the tutor's calendar, else the shared one. Moving and cancelling update it.
 - **Gmail**: `routes/integrations.ts`'s `/google/mail/*` +
-  `lib/google.ts`'s `sendGmail`. Site-wide, not per-user — one admin connects
-  once (admin area → Mail), storing a refresh token in `googleMailer` (one
-  fixed row, id `"system"`); `lib/mail.ts`'s `deliver()` then sends for real
-  on top of its existing demo-inbox write.
+  `lib/google.ts`'s `sendGmail`, scope `gmail.send`. Site-wide, not
+  per-user — an admin connects the Serendib account once (Administration →
+  Google), storing a refresh token in `googleMailer` (one fixed row, id
+  `"system"`); `lib/mail.ts`'s `deliver()` then sends for real on top of
+  its `mail` collection write.
+- **Ending a connection** goes through `lib/google-connections.ts`'s
+  `forgetGoogleConnection`: it deletes the token and revokes it at Google,
+  except while another connection uses the same Google account (a revoke
+  ends the whole grant, and the Serendib account holds both the shared
+  calendar and the Gmail sender).
 
 Calendar and Gmail both need `GOOGLE_CLIENT_SECRET` in addition to the client
 id, since both run a full authorization-code exchange, not just an ID-token
@@ -128,15 +147,16 @@ helpers in `lib/google.ts` rather than duplicating the OAuth plumbing.
 ## Auth model
 
 Scrypt password hashing, opaque session tokens in an httpOnly cookie (see
-`server/src/lib/passwords.ts` and `sessions.ts`). There's no real mail
-provider — verification codes and password resets land in the `mail`
-collection and surface in the **Demo Inbox** UI
-(`src/components/site/demo-inbox.tsx`) instead of an inbox. Seeded test
-accounts (password `serendib` for all) are listed in the root `README.md`.
+`server/src/lib/passwords.ts` and `sessions.ts`). Every email is recorded
+in the `mail` collection; in production the connected Gmail account sends it
+for real. In demo mode (local development) the **Demo Inbox**
+(`src/components/site/demo-inbox.tsx`) shows that collection instead; it is
+switched off in production (`DEMO_MODE=false`). Seeded demo accounts
+(password `serendib` for all) are listed in the root `README.md`.
 
 ## Security
 
-Covered: `helmet()` headers, rate limiting (`lib/rate-limit.ts` — 300/15min
+Covered: `helmet()` headers, rate limiting (`lib/rate-limit.ts` — 1,500/15min
 general, 20/15min on `/api/auth`, keyed off the real client IP via
 `trust proxy`), `zod` validation on auth, optional Cloudflare Turnstile
 CAPTCHA on signup/waitlist (`lib/turnstile.ts`, off unless
@@ -176,8 +196,12 @@ everything.
   signup boilerplate. Tutors must be approved before they can be booked
   (`signedUpUser` does it unless told not to).
 - Setting a field to `undefined` in `updateOne` removes it, in both stores.
-- Not covered yet: materials beyond chapters, homework, posts, the Google
-  integrations (would need mocking `googleapis`), and the frontend.
+- Google: `integrations.test.ts` covers the consent URLs and scopes and
+  disconnecting (it intercepts Google's revoke endpoint with a `fetch`
+  stub); calls to Google's own APIs (creating events, sending Gmail) are not
+  tested, since they would need mocking `googleapis`.
+- Not covered yet: materials beyond chapters, homework, posts, and the
+  frontend (checked by hand in a browser).
 
 ## Deployment & infra
 
