@@ -7,6 +7,7 @@ import {
 import { DemoInbox } from "@/components/site/demo-inbox";
 import { HelpWidget } from "@/components/site/help-widget";
 import { AuthProvider } from "@/lib/auth";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,9 +29,8 @@ const notoTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  // Absolute URLs for the share image and canonical links. Set
-  // NEXT_PUBLIC_SITE_URL wherever the site is served from somewhere else.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.serendiblearn.com"),
+  // Absolute URLs for the share image and canonical links (see site-url.ts).
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Serendib Learn - Sinhala & Tamil, taught by Sri Lankans",
     template: "%s · Serendib Learn",
