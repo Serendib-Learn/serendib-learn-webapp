@@ -3,6 +3,7 @@ import { ContactEmail, LegalPage, LegalSection } from "@/components/site/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
+  alternates: { canonical: "/privacy" },
   description: "How Serendib Learn collects, uses and protects the information of students and families.",
 };
 

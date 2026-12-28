@@ -4,6 +4,7 @@ import { ContactEmail, LegalPage, LegalSection } from "@/components/site/legal";
 
 export const metadata: Metadata = {
   title: "Cancellation and Refund Policy",
+  alternates: { canonical: "/refunds" },
   description:
     "Moving, cancelling and refunding Serendib Learn lessons: keep your lesson when you cancel at least 6 hours before, and refunds of unused lessons within 30 days.",
 };

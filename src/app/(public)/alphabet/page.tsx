@@ -7,6 +7,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Alphabet sheet",
+  alternates: { canonical: "/alphabet" },
   description:
     "The Sinhala and Tamil alphabets on one printable sheet: every letter, its romanisation, how to say it, and an example word.",
 };

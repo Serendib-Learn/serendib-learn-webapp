@@ -6,6 +6,7 @@ import { lkr } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Tutors",
+  alternates: { canonical: "/tutors" },
   description:
     "The Sinhala and Tamil tutors at Serendib Learn: who they are, where they are from, and what they are best at teaching.",
 };

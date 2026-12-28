@@ -4,6 +4,7 @@ import { ContactEmail, LegalPage, LegalSection } from "@/components/site/legal";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions",
+  alternates: { canonical: "/terms" },
   description:
     "The terms for using Serendib Learn: accounts, booking and paying for Sinhala and Tamil lessons, conduct, safeguarding and your rights.",
 };

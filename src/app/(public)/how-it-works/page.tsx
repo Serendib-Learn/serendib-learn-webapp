@@ -8,6 +8,7 @@ import { Card, SectionHeading } from "@/components/ui/primitives";
 
 export const metadata: Metadata = {
   title: "How it works",
+  alternates: { canonical: "/how-it-works" },
   description:
     "How lessons, booking, payment, materials and homework work at Serendib Learn.",
 };

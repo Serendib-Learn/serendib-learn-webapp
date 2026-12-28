@@ -7,6 +7,7 @@ import { IntroCallButton } from "@/components/site/intro-call";
 
 export const metadata: Metadata = {
   title: "Pricing",
+  alternates: { canonical: "/pricing" },
   description:
     "Sinhala and Tamil lessons with Serendib Learn: one class at a time, or 5 or 10 booked together and paid for once. Start with a free intro call.",
 };

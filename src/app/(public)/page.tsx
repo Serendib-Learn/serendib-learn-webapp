@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { WaitlistForm } from "@/components/home/waitlist-form";
 import { AraliyaFlower } from "@/components/site/araliya-flower";
+
+// Title and description come from the root layout.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /*
  * The home page, as on the original serendib.learn site (the Lovable
